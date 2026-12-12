@@ -25,4 +25,6 @@ package "Celular" {
 Host --> Tela : arquivos
 IO --> [WhatsApp] : link
 IO --> [Armazenamento local]
+Tela --> [Service worker]
+[Service worker] --> [Cache de vitrines públicas]
 @enduml

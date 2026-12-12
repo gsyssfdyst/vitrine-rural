@@ -9,8 +9,12 @@ participant "Hospedagem" as H
 participant WhatsApp as W
 actor "Grupo produtor" as G
 V -> C: Abrir endereço do QR ou da bio
+alt Com rede
 C -> H: Solicitar catálogo
 H --> C: Página com preços e unidades
+else Sem rede e com cópia local
+C -> C: Recuperar vitrine salva e sinalizar cópia
+end
 C --> V: Exibir catálogo
 V -> C: Escolher itens e revisar
 C -> C: Calcular subtotal

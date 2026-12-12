@@ -73,6 +73,10 @@ unset senha
 
 A hospedagem precisa executar o Worker e fornecer o banco. GitHub Pages, sozinho, não executa as rotas de gestão. O Git guarda código, diagramas e estrutura do banco. Os dados cadastrados exigem cópia de segurança independente no serviço de hospedagem.
 
+## Reabertura offline e domínio próprio
+
+Abra o link de cada catálogo com internet e espere o aviso no rodapé. Desconecte o aparelho e reabra o mesmo endereço no mesmo navegador. Teste a busca, a cesta e a cópia do resumo. Após a reconexão, atualize o catálogo. O painel e a API continuam online e ficam fora do cache. Consulte também o [tutorial de DNS e HTTPS no README](../README.md#como-usar-um-domínio-próprio).
+
 ## Onde alterar
 
 | Necessidade | Arquivo na pasta site |
@@ -81,6 +85,7 @@ A hospedagem precisa executar o Worker e fornecer o banco. GitHub Pages, sozinho
 | HTML e identidade visual | `lib/pagina.ts`, `public/estilo.css`, `public/arte/` |
 | Busca, quantidades, moeda e WhatsApp | `public/dominio.js`, `public/loja.js` |
 | Formulário e edição | `app/painel/route.ts`, `public/painel.js`, `public/painel.css` |
+| Cache público e aviso de conexão | `public/sw.js`, `public/offline.js` |
 | Autenticação e sessões | `app/api/sessao/route.ts`, `lib/sessao.ts`, `scripts/gerar-hash.mjs` |
 | Listagem e gravação de catálogos | `app/api/catalogos/route.ts` |
 | QR vetorial com margem de quatro módulos | `app/qr/[id]/route.ts` |

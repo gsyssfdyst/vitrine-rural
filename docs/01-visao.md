@@ -16,6 +16,10 @@ Cada grupo de produtores divulga o mesmo endereço público em rótulos e na bio
 | UC4 · Revisar e pedir | O visitante confere linhas e subtotal antes de abrir a conversa. O envio é uma decisão separada no WhatsApp. |
 | UC5 · Publicar | O administrador entra com login e senha para criar catálogos, publicar e obter um link e QR por catálogo. Edições conservam o endereço. A atualização de preço dispensa reimpressão. |
 
+## Reabrir sem conexão
+
+**UC7 · Consultar offline.** Depois de salvar a vitrine no navegador, o visitante pode reabrir o mesmo endereço sem sinal e montar a cesta. A cópia avisa sobre possíveis mudanças de preço. Depois de restabelecer a conexão, o visitante atualiza o catálogo e revê o resumo antes de continuar no WhatsApp. Nenhum pedido é enviado automaticamente.
+
 ## Sequência do pedido
 
 ![Fluxo de consulta e pedido com alternativas](sequencia.svg)

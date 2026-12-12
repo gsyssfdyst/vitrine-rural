@@ -72,6 +72,7 @@ export async function vitrine(id: string) {
   <dialog id="cesta" aria-labelledby="ct"><div class="linha"><h2 id="ct">Minha cesta</h2><button class="fechar" aria-label="Fechar">×</button></div>
     <div id="itens"></div><div id="resumo"><div class="linha soma"><b>Subtotal</b><b id="total"></b></div>
     <p>${!c.revisao ? "Esta é uma simulação com preços de exemplo. " : ""}Confirme a disponibilidade e a entrega na conversa.</p>
+    <p id="semRede" role="status" hidden>Sem conexão. Você pode copiar o pedido. Quando o sinal voltar, confira os preços antes de abrir o WhatsApp.</p>
     <a class="botao" id="pedir" target="_blank" rel="noopener noreferrer">${icon("whats")} ${c.revisao ? "Pedir pelo WhatsApp" : "Simular no WhatsApp"}</a>
     <button class="secundario" id="copiar">Copiar pedido</button><textarea id="texto" aria-label="Texto do pedido" hidden readonly></textarea></div>
     <button class="neutro fechar">Continuar escolhendo</button></dialog>

@@ -12,6 +12,10 @@
 | Domínio | Funções puras normalizam busca, reconciliam quantidades com itens disponíveis, calculam linhas e subtotal e produzem o resumo. Dinheiro em centavos inteiros. | UC2–4 |
 | Adaptadores | Armazenamento local guarda apenas identificadores e quantidades. A cópia oferece texto selecionável como alternativa. O link externo recebe telefone e mensagem codificada. | UC3–4 |
 
+## Consulta offline (UC7)
+
+O módulo `offline.js` registra `sw.js` no próprio domínio. O service worker salva páginas públicas visitadas e recursos da vitrine. Em cada navegação, tenta obter a edição mais recente e usa a cópia local se a rede falhar, retornar erro do servidor ou demorar mais de cinco segundos. A equipe deve atualizar a versão do cache ao alterar os arquivos. A cópia não inclui o painel, as credenciais, a API ou os registros de sessão.
+
 ## Modelo de dados
 
 ![Classes e multiplicidades](classes.svg)

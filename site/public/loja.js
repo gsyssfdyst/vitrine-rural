@@ -75,7 +75,7 @@ function atualizar() {
   $("#texto").value = mensagem($("h1").textContent, pedido, demo === "true");
   $("#texto").hidden = true;
   const url = endereco(telefone, $("#texto").value);
-  $("#pedir").hidden = !url;
+  $("#pedir").hidden = !url || !navigator.onLine;
   $("#pedir").href = url;
   $("#copiar").textContent = "Copiar pedido";
 }
@@ -155,3 +155,14 @@ $("#partilhar").onclick = () => {
 };
 $("#copiarLink").onclick = (e) => copiar($("#link input"), e.currentTarget);
 atualizar();
+
+// A consulta e a cesta continuam disponíveis mesmo sem suporte ao cache offline.
+import("./offline.js").catch(() => {});
+function conexao() {
+  $("#pedir").hidden = !navigator.onLine || !$("#pedir").getAttribute("href");
+  $("#semRede").hidden = navigator.onLine;
+  $("#qr").hidden = $("#link a").hidden = !navigator.onLine;
+}
+window.addEventListener("online", conexao);
+window.addEventListener("offline", conexao);
+conexao();
