@@ -25,7 +25,7 @@ export function pagina(titulo: string, conteudo: string, script: string) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(titulo)} · Vitrine Rural</title><link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/estilo.css">${script === "painel" ? '<link rel="stylesheet" href="/painel.css">' : ""}
-  ${script==='loja'?'<link rel="modulepreload" href="/dominio.js">':''}
+  ${script === "loja" ? '<link rel="modulepreload" href="/dominio.js">' : ""}
   <script type="module" src="/${script}.js"></script></head><body>${conteudo}</body></html>`,
     {
       headers: {
@@ -33,16 +33,18 @@ export function pagina(titulo: string, conteudo: string, script: string) {
         "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer",
         "Content-Security-Policy":
-          "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+          "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
       },
     },
   );
 }
 function cartao(p: Catalogo["produtos"][number], i: number) {
   const nome = esc(p.nome);
+  const src = p.foto ? "/fotos/" + p.foto : "/arte/" + p.imagem + ".svg";
   return `<article data-id="${p.id}" data-preco="${p.centavos}" data-grupo="${esc(p.categoria)}" data-ativo="${p.disponivel}">
-    <div class="arte ${p.imagem}"><img src="/arte/${p.imagem}.svg" width="240" height="160" alt="" fetchpriority="low" ${i > 3 ? 'loading="lazy"' : ""}></div>
+    <div class="arte ${p.imagem}"><img src="${src}" ${p.foto ? `class="fotografia" data-reserva="/arte/${p.imagem}.svg"` : ""} width="240" height="160" alt="" fetchpriority="low" ${i > 3 ? 'loading="lazy"' : ""}></div>
     <div class="info"><h3>${nome}</h3><span class="unidade">${esc(p.unidade)}</span>
+    ${p.descricao ? `<p class="descricao">${esc(p.descricao)}</p>` : ""}
     <div class="linha"><b>${(p.centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b>
     ${p.disponivel ? `<button class="mais" aria-label="Adicionar ${nome}" data-mudar="1">+</button>` : "<small>Esgotado</small>"}</div></div>
   </article>`;

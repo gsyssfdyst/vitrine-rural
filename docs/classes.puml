@@ -18,6 +18,8 @@ class Produto {
   centavos : Inteiro
   disponivel : Booleano
   imagem : Texto
+  foto : UUID [0..1]
+  descricao : Texto [0..1]
 }
 class Cesta {
   subtotal() : Inteiro

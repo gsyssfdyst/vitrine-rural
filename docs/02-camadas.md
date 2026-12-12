@@ -16,6 +16,10 @@
 
 O módulo `offline.js` registra `sw.js` no próprio domínio. O service worker salva páginas públicas visitadas e recursos da vitrine. Em cada navegação, tenta obter a edição mais recente e usa a cópia local se a rede falhar, retornar erro do servidor ou demorar mais de cinco segundos. A equipe deve atualizar a versão do cache ao alterar os arquivos. A cópia não inclui o painel, as credenciais, a API ou os registros de sessão.
 
+## Cadastro de produtos (UC8)
+
+O painel reúne a quantidade e a medida na unidade comercial que aparece no pedido, por exemplo `500 g`. O modo personalizado preserva textos como `Pacote de 250 g`. As categorias aceitam sugestões e digitação livre. Uma descrição curta participa da busca. O navegador reduz a foto antes da publicação. A API autenticada guarda os arquivos no R2 e grava no D1 apenas o identificador de cada foto junto aos dados do produto. A vitrine baixa a imagem por uma rota pública própria. A ilustração permanece disponível como alternativa.
+
 ## Modelo de dados
 
 ![Classes e multiplicidades](classes.svg)

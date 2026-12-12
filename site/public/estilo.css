@@ -565,3 +565,44 @@ footer #estado-rede {
   flex-basis: 100%;
   font-size: 0.88rem;
 }
+
+.arte {
+  position: relative;
+}
+.arte img.fotografia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.descricao {
+  margin-top: 9px;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  color: #435443;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.manga,
+.abacaxi,
+.maracuja {
+  background: #fff0ce;
+}
+.melancia,
+.morango,
+.goiaba,
+.maca {
+  background: #fae4dc;
+}
+.mamao {
+  background: #ffead8;
+}
+.uva {
+  background: #f0e6ef;
+}
+.limao,
+.abacate,
+.coco {
+  background: #e8eed5;
+}

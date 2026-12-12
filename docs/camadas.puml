@@ -11,6 +11,9 @@ package "Publicação" {
  database "Catálogos D1" as DB
  Dados --> Build
  Build --> DB : gravação
+ database "Fotos R2" as Fotos
+ Build --> Fotos : imagens
+ [Fotos públicas] --> Fotos : leitura
  Host --> DB : leitura
 }
 package "Celular" {
@@ -23,6 +26,7 @@ package "Celular" {
  App --> IO
 }
 Host --> Tela : arquivos
+Tela --> [Fotos públicas]
 IO --> [WhatsApp] : link
 IO --> [Armazenamento local]
 Tela --> [Service worker]

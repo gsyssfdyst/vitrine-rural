@@ -1,3 +1,4 @@
+import { produto, lerProduto, descartarFoto } from "./produto.js";
 const $ = (s) => document.querySelector(s);
 const box = $("#produtos");
 let lista = [],
@@ -24,8 +25,9 @@ function pedirLogin() {
 async function requisicao(url, method, dados) {
   const res = await fetch(url, {
     method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(dados),
+    headers:
+      dados instanceof FormData ? {} : { "Content-Type": "application/json" },
+    body: dados instanceof FormData ? dados : JSON.stringify(dados),
     cache: "no-store",
     credentials: "same-origin",
   });
@@ -48,44 +50,19 @@ const api = (dados) =>
 function criarLinha(p = {}) {
   if (box.children.length >= 40)
     return erro("O limite é de 40 produtos por catálogo.");
-  const el = document.createElement("fieldset");
-  el.className = "box produto";
-  el.dataset.id = p.id || crypto.randomUUID();
-  el.innerHTML = `<div class="figura"><img width="112" height="80" alt=""><select aria-label="Ilustração">
-    <option value="cesta">Cesta</option><option value="banana">Banana</option><option value="tomate">Tomate</option>
-    <option value="mel">Mel</option><option value="alface">Alface</option><option value="laranja">Laranja</option>
-    <option value="cafe">Café</option><option value="cenoura">Cenoura</option><option value="geleia">Geleia</option></select></div>
-    <label>Produto<input name="produto" required maxlength="55" placeholder="Ex. Farinha de mandioca"></label>
-    <label>Categoria<input name="categoria" required maxlength="25" placeholder="Mercearia"></label>
-    <label>Unidade<input name="unidade" required maxlength="24" placeholder="Pacote de 1 kg"></label>
-    <label>Preço (R$)<input name="preco" inputmode="decimal" required maxlength="8" placeholder="8,50"></label>
-    <div><label class="disp"><input type="checkbox"> Disponível</label><button class="remover" type="button">Remover</button></div>`;
-  const select = el.querySelector("select");
-  select.value = p.imagem || "cesta";
-  select.onchange = () =>
-    (el.querySelector("img").src = "/arte/" + select.value + ".svg");
-  select.onchange();
-  const [nome, categoria, unidade, preco, disp] = el.querySelectorAll("input");
-  nome.value = p.nome || "";
-  categoria.value = p.categoria || "";
-  unidade.value = p.unidade || "";
-  preco.value = p.centavos
-    ? (p.centavos / 100).toFixed(2).replace(".", ",")
-    : "";
-  preco.pattern = "[0-9]{1,5}([.,][0-9]{1,2})?";
-  preco.title = "Informe o preço em reais, por exemplo 8,50.";
-  disp.checked = p.disponivel ?? true;
-  el.querySelector("button").onclick = () => {
-    if (nome.value && !confirm("Retirar " + nome.value + " do formulário?"))
-      return;
-    el.remove();
+  const el = produto(p, () => {
     alterado = true;
-  };
+    erro();
+  });
   box.append(el);
   if (!p.id) {
-    nome.focus();
+    el.querySelector("[name=produto]").focus();
     alterado = true;
   }
+}
+function limparProdutos() {
+  for (const el of box.children) descartarFoto(el);
+  box.replaceChildren();
 }
 function abrir(c) {
   erro();
@@ -102,7 +79,23 @@ function abrir(c) {
   $("#lista").value = c.id;
   $("#nome").value = c.nome;
   $("#telefone").value = c.whatsapp;
-  box.replaceChildren();
+  limparProdutos();
+  const categorias = new Set([
+    "Frutas",
+    "Hortaliças",
+    "Legumes",
+    "Verduras",
+    "Raízes",
+    "Grãos",
+    "Artesanais",
+    "Mercearia",
+    "Bebidas",
+    "Doces",
+    ...c.produtos.map((p) => p.categoria),
+  ]);
+  $("#categorias").replaceChildren(
+    ...Array.from(categorias, (v) => new Option(v, v)),
+  );
   c.produtos.forEach(criarLinha);
   if (!c.produtos.length) criarLinha();
   $("#exemplo").hidden = !!c.revisao || !c.id;
@@ -218,25 +211,16 @@ $("#limparExemplo").onclick = () => {
     )
   )
     return;
-  box.replaceChildren();
+  limparProdutos();
   criarLinha();
 };
 $("#edicao").onsubmit = async (e) => {
   e.preventDefault();
   erro();
-  const produtos = Array.from(box.children, (el) => {
-    const [nome, categoria, unidade, preco, disp] =
-      el.querySelectorAll("input");
-    return {
-      id: el.dataset.id,
-      nome: nome.value,
-      categoria: categoria.value,
-      unidade: unidade.value,
-      centavos: Math.round(Number(preco.value.replace(",", ".")) * 100),
-      disponivel: disp.checked,
-      imagem: el.querySelector("select").value,
-    };
-  });
+  if (box.querySelector("[data-processando]"))
+    return erro("Aguarde a preparação das fotos antes de publicar.");
+  const anexos = new FormData();
+  const produtos = Array.from(box.children, (el) => lerProduto(el, anexos));
   if (!produtos.length) return erro("Adicione pelo menos um produto.");
   let whatsapp = $("#telefone").value.replace(/\D/g, "");
   if (whatsapp.length <= 11) whatsapp = "55" + whatsapp;
@@ -254,7 +238,9 @@ $("#edicao").onsubmit = async (e) => {
   const editor = $("#editor");
   editor.inert = true;
   try {
-    const salvo = await api(dados);
+    $("#publicar").textContent = "Publicando…";
+    anexos.append("catalogo", JSON.stringify(dados));
+    const salvo = await api(anexos);
     const idx = lista.findIndex((c) => c.id === salvo.id);
     if (idx < 0) lista.push(salvo);
     else lista[idx] = salvo;
@@ -267,6 +253,7 @@ $("#edicao").onsubmit = async (e) => {
         : err.message,
     );
   } finally {
+    $("#publicar").textContent = "Publicar e gerar link";
     editor.inert = false;
   }
 };

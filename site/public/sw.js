@@ -1,6 +1,6 @@
 // O cache contém apenas vitrines públicas e os recursos declarados aqui.
 const PREFIXO = "vitrine-rural-publico-";
-const CACHE = PREFIXO + "v1";
+const CACHE = PREFIXO + "v2";
 const BASE = [
   "/estilo.css",
   "/loja.js",
@@ -11,6 +11,7 @@ const BASE = [
 ];
 const catalogo = (p) =>
   p === "/" || /^\/c\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(p);
+const foto = (p) => /^\/fotos\/[a-f0-9-]{36}$/.test(p);
 const arte = (p) => /^\/arte\/[a-z0-9-]+\.svg$/.test(p);
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (e) =>
@@ -40,6 +41,8 @@ async function guardar(path, resposta) {
       )
     )
       return false;
+  } else if (foto(path)) {
+    if (!/^image\/(webp|jpeg)/.test(tipo)) return false;
   } else if (!/javascript|text\/css|image\/svg/i.test(tipo)) return false;
   await (await caches.open(CACHE)).put(path, resposta);
   return true;
@@ -48,9 +51,21 @@ async function guardar(path, resposta) {
 // A primeira navegação normalmente acontece antes da instalação do worker.
 // O cliente pede para completar somente os arquivos ausentes daquele catálogo.
 self.addEventListener("message", (e) => {
-  if (e.data?.tipo !== "preparar-vitrine" || !e.source?.url) return;
+  if (!e.source?.url) return;
   const url = new URL(e.source.url);
   if (url.origin !== self.location.origin || !catalogo(url.pathname)) return;
+  // Não force a transferência das fotos abaixo da área visível.
+  if (e.data?.tipo === "foto-carregada" && foto(e.data.path)) {
+    const path = e.data.path;
+    e.waitUntil(
+      (async () => {
+        if (!(await (await caches.open(CACHE)).match(path)))
+          await guardar(path, await fetch(path, { cache: "force-cache" }));
+      })().catch(() => {}),
+    );
+    return;
+  }
+  if (e.data?.tipo !== "preparar-vitrine") return;
   const imagens = Array.isArray(e.data.imagens)
     ? e.data.imagens.filter(arte).slice(0, 40)
     : [];
@@ -96,7 +111,7 @@ self.addEventListener("fetch", (e) => {
   if (
     catalogo(path)
       ? req.mode !== "navigate"
-      : !BASE.includes(path) && !arte(path)
+      : !BASE.includes(path) && !arte(path) && !foto(path)
   )
     return;
 

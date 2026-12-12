@@ -15,7 +15,7 @@ Para administrar uma instalação existente, basta usar o navegador. O download 
 1. Entre em **Painel da equipe** com o login e a senha do administrador. Na instalação de outra instituição, abra o caminho `/painel` do endereço dessa instituição.
 2. Escolha **Principal** para editar a vitrine do endereço inicial. Se o exemplo ainda estiver ativo, use **Limpar produtos** para substituir os itens fictícios. **Novo catálogo** cria um link separado para outro grupo.
 3. Preencha o nome e o WhatsApp com DDD. Confira a autorização para publicar o número. Cada catálogo usa um único destinatário.
-4. Clique em **Adicionar produto**. Escolha uma ilustração e informe o nome, a categoria, a unidade e o preço. Exemplo de cadastro de um pacote de farinha:
+4. Clique em **Adicionar produto**. Escolha uma ilustração ou envie uma foto, informe nome, categoria, quantidade, unidade e preço. Se quiser, acrescente uma descrição. Exemplo de cadastro com unidade personalizada:
 
    | Produto | Categoria | Unidade | Preço (R$) |
    |---|---|---|---|
@@ -24,6 +24,14 @@ Para administrar uma instalação existente, basta usar o navegador. O download 
 5. Use **Disponível** para decidir se um item pode entrar na cesta. Quando a opção estiver desmarcada, o cartão exibirá **Esgotado**. Cadastre de 1 a 40 produtos.
 6. Clique em **Publicar e gerar link** e abra o resultado em outro celular. Confira as quantidades e o destinatário no WhatsApp antes de divulgar. Copie o link para a bio do Instagram e baixe o QR em SVG para os rótulos.
 7. Para atualizar os preços ou trocar o contato, edite o mesmo catálogo e publique outra vez. O endereço e o QR continuam válidos. Use **Ver link e QR Code** para recuperá-los. Encerre a sessão com **Sair**.
+
+### Fotos, frutas e medidas
+
+- **Ilustração.** Há 14 frutas disponíveis. Ao selecionar uma fruta em uma linha nova, o painel sugere o nome e a categoria Frutas. Os dois campos são editáveis. Se o produto não estiver na lista, use a cesta genérica ou uma foto.
+- **Foto.** Clique em **Adicionar foto** e selecione um JPG, PNG ou WebP de até 15 MB. A prévia mostra o enquadramento central. O navegador reduz a imagem para até 720 pixels no lado maior e 48 KiB antes de publicar. Use uma foto autorizada, pois ela ficará pública. Para voltar à ilustração, clique em **Remover foto** e publique de novo. A troca ou remoção pode demorar a aparecer em cópias offline.
+- **Categoria.** Escolha uma sugestão ou digite uma nova categoria. Ela se torna um filtro na vitrine. Mantenha a mesma grafia para produtos do mesmo grupo.
+- **Quantidade e unidade de venda.** Para vender manga em porções de 500 g, informe `500`, escolha `g` e defina o preço da porção. Duas porções de R$ 4,50 somam R$ 9,00. Use `kg`, `g`, `mg`, `L`, `mL`, uma unidade de contagem ou **Personalizada** para escrever, por exemplo, `Pacote de 250 g`.
+- **Descrição.** Use até 240 caracteres. O texto fica visível no cartão e pode ser encontrado pela busca.
 
 ### Para o cliente
 
@@ -35,7 +43,7 @@ Leia o QR ou abra o link da bio. Use a busca ou uma categoria e toque em **+** p
 2. Desligue os dados móveis e o Wi-Fi, feche a aba e reabra o favorito no mesmo aparelho e navegador. Consulte a cópia salva, procure produtos e monte a cesta. **Copiar pedido** permite guardar o resumo.
 3. Quando o sinal voltar, toque em **Atualizar catálogo** e confira preços e disponibilidade. Reveja a cesta antes de abrir o WhatsApp. A reconexão não envia mensagens automaticamente.
 
-A consulta offline depende do armazenamento permitido pelo navegador. Limpar os dados do site, trocar de domínio, usar uma janela privada ou abrir links no navegador interno de outro aplicativo pode deixar a cópia indisponível. Se necessário, abra o link no navegador principal. A edição, a publicação, o download de um novo QR e a comunicação pelo WhatsApp precisam de conexão.
+As fotos já carregadas podem ser exibidas offline. Se uma foto não estiver salva, a vitrine usa a ilustração do produto. A consulta offline depende do armazenamento permitido pelo navegador. Limpar os dados do site, trocar de domínio, usar uma janela privada ou abrir links no navegador interno de outro aplicativo pode deixar a cópia indisponível. Se necessário, abra o link no navegador principal. A edição, a publicação, o download de um novo QR e a comunicação pelo WhatsApp precisam de conexão.
 
 ## Como baixar e testar uma cópia
 
@@ -50,7 +58,7 @@ git clone https://github.com/gsyssfdyst/vitrine-rural.git
 cd vitrine-rural/site
 ```
 
-Nos dois casos, confirme que a pasta atual contém `package.json`. A cópia inclui o código e as ilustrações. O banco e as credenciais da instalação original ficam separados.
+Nos dois casos, confirme que a pasta atual contém `package.json`. A cópia inclui o código e as ilustrações. O banco, as fotos enviadas e as credenciais da instalação original ficam separados.
 
 ### 1. Instalar e preparar o banco local
 
@@ -62,7 +70,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_sessoes.sql
 ```
 
-Execute cada migração uma única vez por banco. A primeira cria os catálogos. A segunda cria as sessões de acesso e o controle de tentativas. O banco local fica em `.wrangler/state`.
+Execute cada migração uma única vez por banco. A primeira cria os catálogos. A segunda cria as sessões de acesso e o controle de tentativas. O banco e o armazenamento de fotos R2 são simulados localmente em `.wrangler/state`.
 
 ### 2. Criar o acesso de desenvolvimento
 
@@ -87,7 +95,7 @@ O endereço `127.0.0.1` funciona apenas no próprio dispositivo. O QR gerado nes
 
 ### 4. Publicar uma instalação independente
 
-Para usar o Sites, siga o [passo a passo de publicação](docs/03-replicacao.md#hospedar-outra-cópia). Crie um projeto separado, com banco próprio e o identificador do novo projeto em `site/.openai/hosting.json`. Para publicar diretamente em Cloudflare Workers, siga a opção B abaixo. O painel depende de um servidor e de banco D1, por isso publicar apenas arquivos estáticos no GitHub Pages não é suficiente.
+Para usar o Sites, siga o [passo a passo de publicação](docs/03-replicacao.md#hospedar-outra-cópia). Crie um projeto separado, com banco D1 próprio, armazenamento R2 para fotos e o identificador do novo projeto em `site/.openai/hosting.json`. Para publicar diretamente em Cloudflare Workers, siga a opção B abaixo. O painel depende de um servidor e de banco D1, por isso publicar apenas arquivos estáticos no GitHub Pages não é suficiente.
 
 Defina `ADMIN_LOGIN` e `ADMIN_HASH` com credenciais exclusivas da nova instalação. Para produzir o hash sem colocar a senha no histórico do terminal, abra Bash dentro de `site/` e execute:
 
@@ -121,13 +129,14 @@ Prefira um endereço livre, por exemplo `feira.example.org`, para preservar o si
 
 Essa opção cria uma instalação nova. O repositório contém o código e a estrutura do banco. Os catálogos da instalação original continuam no banco original.
 
-1. Em `site/`, após instalar as dependências, execute `npx wrangler login`. Confira a conta com `npx wrangler whoami`. Crie um [banco D1](https://developers.cloudflare.com/d1/get-started/) com `npx wrangler d1 create feira-dados` e anote o identificador `database_id`. Se o assistente oferecer alterar a configuração do projeto, dispense essa alteração.
+1. Em `site/`, após instalar as dependências, execute `npx wrangler login`. Confira a conta com `npx wrangler whoami`. Crie um [banco D1](https://developers.cloudflare.com/d1/get-started/) com `npx wrangler d1 create feira-dados` e anote o identificador `database_id`. Se o assistente oferecer alterar a configuração do projeto, dispense essa alteração. Para as fotos, crie um [bucket R2](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/) com `npx wrangler r2 bucket create feira-fotos`. Mantenha o bucket privado. A aplicação entrega as fotos em `/fotos/{id}`.
 2. Compile e gere uma configuração de produção separada. No Bash ou Zsh, substitua o identificador e os nomes abaixo pelos da sua instalação. Escolha um nome de Worker ainda livre na conta.
 
    ```sh
    npm run build
    export VITRINE_WORKER='feira-modelo'
    export VITRINE_DB='feira-dados'
+   export VITRINE_FOTOS='feira-fotos'
    export VITRINE_D1='COLE-O-UUID-DO-D1'
    node -e '
    const fs = require("node:fs")
@@ -135,6 +144,7 @@ Essa opção cria uma instalação nova. O repositório contém o código e a es
    const { VITRINE_WORKER, VITRINE_DB, VITRINE_D1 } = process.env
    if (!/^[0-9a-f-]{36}$/i.test(VITRINE_D1 || "")) throw Error("Confira o UUID do D1")
    cfg.name = cfg.topLevelName = VITRINE_WORKER
+   cfg.r2_buckets = [{binding: "BUCKET", bucket_name: process.env.VITRINE_FOTOS}]
    cfg.d1_databases = [{
      binding: "DB", database_name: VITRINE_DB,
      database_id: VITRINE_D1, migrations_dir: "../../drizzle"
@@ -152,7 +162,7 @@ Essa opção cria uma instalação nova. O repositório contém o código e a es
    npx wrangler deploy --config dist/server/producao.json --secrets-file "$HOME/.vitrine-producao.env"
    ```
 
-   Nas atualizações, repita a compilação, a geração de `producao.json`, as migrações pendentes e a publicação. Reutilize o nome do Worker e o UUID do banco dessa instalação.
+   Nas atualizações, repita a compilação, a geração de `producao.json`, as migrações pendentes e a publicação. Reutilize os nomes do Worker e do bucket e o UUID do banco dessa instalação.
 5. Com a zona DNS ativa na Cloudflare, vá a **Workers & Pages**, selecione o Worker e abra **Settings → Domains & Routes → Add → Custom Domain**. Informe um endereço livre na zona e confirme. A Cloudflare cria o registro DNS e emite o certificado. Consulte a [documentação oficial sobre domínios próprios](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 ### Verificar antes de imprimir os rótulos

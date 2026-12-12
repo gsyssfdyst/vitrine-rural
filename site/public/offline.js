@@ -46,8 +46,17 @@ async function preparar() {
   await sw.register("/sw.js", { scope: "/" });
   const registro = await sw.ready;
   const imagens = [...document.querySelectorAll("article img")].map(
-    (el) => new URL(el.src).pathname,
+    (el) => el.dataset.reserva || new URL(el.src).pathname,
   );
+  for (const el of document.querySelectorAll("img[data-reserva]")) {
+    const guardar = () =>
+      registro.active?.postMessage({
+        tipo: "foto-carregada",
+        path: new URL(el.src).pathname,
+      });
+    if (el.complete && el.naturalWidth) guardar();
+    else el.addEventListener("load", guardar, { once: true });
+  }
   registro.active.postMessage({ tipo: "preparar-vitrine", imagens });
 }
 preparar().catch(() => {

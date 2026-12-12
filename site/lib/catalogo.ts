@@ -1,5 +1,7 @@
 import { env } from "cloudflare:workers";
 import { z } from "zod";
+import { ilustracoes } from "./ilustracoes";
+type Imagem = keyof typeof ilustracoes;
 
 const campo = (max: number) =>
   z
@@ -15,17 +17,9 @@ const produto = z.object({
   unidade: campo(24),
   categoria: campo(25),
   centavos: z.number().int().min(1).max(9999999),
-  imagem: z.enum([
-    "banana",
-    "tomate",
-    "mel",
-    "alface",
-    "cafe",
-    "cenoura",
-    "laranja",
-    "geleia",
-    "cesta",
-  ]),
+  imagem: z.enum(Object.keys(ilustracoes) as [Imagem, ...Imagem[]]),
+  foto: z.string().uuid().optional(),
+  descricao: z.string().trim().max(240).optional(),
   disponivel: z.boolean(),
 });
 export const modelo = z.object({
@@ -55,6 +49,7 @@ export function exemplo(): Catalogo {
     string,
     string,
     number,
+    string?,
   ][] = [
     ["banana", "Banana-prata", "1 kg", "Frutas", 650],
     ["tomate", "Tomate italiano", "1 kg", "Hortaliças", 890],
@@ -64,21 +59,57 @@ export function exemplo(): Catalogo {
     ["cafe", "Café torrado e moído", "Pacote de 250 g", "Mercearia", 1800],
     ["cenoura", "Cenoura", "1 kg", "Hortaliças", 570],
     ["geleia", "Geleia de morango", "Pote de 200 g", "Artesanais", 1450],
+    [
+      "abacate",
+      "Abacate",
+      "1 kg",
+      "Frutas",
+      780,
+      "Polpa cremosa para vitaminas e saladas.",
+    ],
+    [
+      "abacaxi",
+      "Abacaxi pérola",
+      "1 unidade",
+      "Frutas",
+      650,
+      "Fruta inteira, com coroa.",
+    ],
+    ["coco", "Coco verde", "1 unidade", "Frutas", 450],
+    ["goiaba", "Goiaba vermelha", "1 kg", "Frutas", 690],
+    ["limao", "Limão-taiti", "500 g", "Frutas", 350],
+    ["maca", "Maçã gala", "1 kg", "Frutas", 980],
+    ["mamao", "Mamão formosa", "1 kg", "Frutas", 550],
+    [
+      "manga",
+      "Manga rosa",
+      "1 kg",
+      "Frutas",
+      600,
+      "Consulte a disponibilidade de frutas maduras ou de vez.",
+    ],
+    ["maracuja", "Maracujá", "1 kg", "Frutas", 950],
+    ["melancia", "Melancia", "1 kg", "Frutas", 320],
+    ["morango", "Morango", "250 g", "Frutas", 850, "Bandeja de 250 g."],
+    ["uva", "Uva roxa", "500 g", "Frutas", 890],
   ];
   return {
     id: "principal",
     revisao: 0,
     nome: "Feira da Terra",
     whatsapp: env.WHATSAPP_PADRAO?.replace(/\D/g, "") || "",
-    produtos: itens.map(([imagem, nome, unidade, categoria, centavos]) => ({
-      id: imagem,
-      imagem,
-      nome,
-      unidade,
-      categoria,
-      centavos,
-      disponivel: true,
-    })),
+    produtos: itens.map(
+      ([imagem, nome, unidade, categoria, centavos, descricao]) => ({
+        id: imagem,
+        descricao,
+        imagem,
+        nome,
+        unidade,
+        categoria,
+        centavos,
+        disponivel: true,
+      }),
+    ),
   };
 }
 export async function obter(id: string) {

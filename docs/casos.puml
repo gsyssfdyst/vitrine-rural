@@ -15,6 +15,7 @@ rectangle "Vitrine rural" {
   usecase "UC5  Publicar edição" as U5
   usecase "UC6  Gerenciar catálogos e QR" as U6
   usecase "UC7  Consultar offline" as U7
+  usecase "UC8  Apresentar produtos" as U8
 }
 actor "WhatsApp" as W <<externo>>
 V -- U1
@@ -24,5 +25,6 @@ V -- U4
 V -- U7
 E -- U5
 E -- U6
+E -- U8
 U4 -- W
 @enduml

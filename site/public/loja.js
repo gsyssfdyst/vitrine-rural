@@ -15,6 +15,7 @@ const produtos = Array.from(document.querySelectorAll("article"), (el) => ({
   disponivel: el.dataset.ativo === "true",
   grupo: el.dataset.grupo,
   nome: el.querySelector("h3").textContent,
+  descricao: el.querySelector(".descricao")?.textContent || "",
   unidade: el.querySelector(".unidade").textContent,
 }));
 const storage = "vitrine:" + chave + ":" + demo;
@@ -112,7 +113,7 @@ function filtrar() {
   for (const p of produtos) {
     p.el.hidden =
       !!(grupo && grupo !== p.grupo) ||
-      !normalizar(p.nome + " " + p.grupo).includes(busca);
+      !normalizar(p.nome + " " + p.grupo + " " + p.descricao).includes(busca);
     if (!p.el.hidden) n++;
   }
   $("#numero").textContent = n;
@@ -166,3 +167,13 @@ function conexao() {
 window.addEventListener("online", conexao);
 window.addEventListener("offline", conexao);
 conexao();
+
+for (const img of document.querySelectorAll("img[data-reserva]")) {
+  function substituir() {
+    img.removeEventListener("error", substituir);
+    img.classList.remove("fotografia");
+    img.src = img.dataset.reserva;
+  }
+  img.addEventListener("error", substituir);
+  if (img.complete && !img.naturalWidth) substituir();
+}
