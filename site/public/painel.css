@@ -1,0 +1,155 @@
+.topo h1 {
+  font-size: 2.1rem;
+}
+.painel {
+  padding-bottom: 36px;
+}
+.box {
+  background: white;
+  padding: 20px;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  margin: 12px 0;
+  min-width: 0;
+}
+#login {
+  max-width: 530px;
+  margin: 30px auto;
+  padding: 30px;
+}
+#login button {
+  width: 100%;
+  margin-top: 20px;
+}
+label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: block;
+  min-width: 0;
+}
+input,
+select {
+  width: 100%;
+  background: white;
+  border: 1px solid #a5b7ac;
+  border-radius: 10px;
+  height: 45px;
+  margin-top: 5px;
+  padding: 0 11px;
+  font-size: 1rem;
+  font-weight: 400;
+  min-width: 0;
+}
+select {
+  appearance: none;
+  padding-right: 30px;
+  background: white url("chevron.svg") no-repeat right 10px center;
+  text-overflow: ellipsis;
+}
+.box p,
+dialog p {
+  color: var(--suave);
+  margin-top: 10px;
+}
+.dois {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.topo {
+  margin: 24px 0 16px;
+}
+.trocar {
+  margin-bottom: 14px;
+}
+.trocar select {
+  width: min(500px, 65%);
+  margin: 0;
+}
+.produto {
+  display: grid;
+  grid-template-columns: 120px 1.55fr 1.1fr 1fr 0.85fr 122px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+}
+.figura img,
+#codigo {
+  display: block;
+  margin: auto;
+}
+.disp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.disp input {
+  height: 20px;
+  width: 20px;
+  accent-color: var(--verde);
+}
+.remover {
+  background: white;
+  color: #963416;
+  padding: 0 4px;
+}
+.rodape {
+  position: sticky;
+  bottom: 0;
+  background: var(--fundo);
+  padding: 12px 0;
+  border-top: 1px solid var(--borda);
+}
+#publicado a,
+#publicado button:not(.fechar) {
+  margin: 12px auto;
+  justify-content: center;
+  width: 100%;
+}
+#exemplo {
+  background: #fff1cb;
+  padding: 10px 18px;
+  border-radius: 14px;
+  margin: 10px 0;
+}
+#erro {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 540px);
+  background: #8e3220;
+  border-radius: 14px;
+  padding: 14px;
+  color: white;
+}
+@media (max-width: 940px) {
+  .produto {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .produto {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .dois {
+    grid-template-columns: 1fr;
+  }
+  .trocar,
+  #exemplo {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .trocar select {
+    width: 100%;
+  }
+  .painel button {
+    font-size: 0.9rem;
+    padding: 0 12px;
+  }
+  .topo h1 {
+    font-size: 1.55rem;
+  }
+}
+.topo h2{font-size:1.4rem}

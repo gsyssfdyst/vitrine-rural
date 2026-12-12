@@ -6,7 +6,7 @@
 
 | Camada | Responsabilidade e contrato | Caso |
 |---|---|---|
-| Publicação | O painel envia dados e chave por HTTPS. O servidor valida, persiste no D1 e devolve o identificador público. O painel gera o QR localmente a partir da URL. | UC1, UC5–6 |
+| Publicação | O painel envia dados e chave por HTTPS. O servidor valida, persiste no D1 e devolve o identificador público. O painel solicita o SVG do QR ao próprio servidor, que usa a URL pública. | UC1, UC5–6 |
 | Apresentação | HTML renderizado no servidor entrega a lista junto com os preços. CSS adapta o layout. O navegador carrega imagens locais sob demanda. O diálogo da cesta permite revisão por teclado ou toque. | UC1–4 |
 | Aplicação | Os eventos de busca, filtro e mudança de quantidade atualizam a tela sem pedir novos dados à rede. O controlador restaura a cesta se o armazenamento estiver acessível. | UC2–4 |
 | Domínio | Funções puras normalizam busca, reconciliam quantidades com itens disponíveis, calculam linhas e subtotal e produzem o resumo. Dinheiro em centavos inteiros. | UC2–4 |
