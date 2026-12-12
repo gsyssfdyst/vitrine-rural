@@ -1,0 +1,76 @@
+# 3 · Desenvolvimento, operação e replicação
+
+## Operar com a equipe
+
+1. Abra o [painel](https://vitrine-rural.jvs-rocha.chatgpt.site/painel) e cole a chave fornecida pelo responsável. A chave não faz parte do link público. Use **Sair** ao terminar, especialmente em aparelhos compartilhados.
+2. Para substituir o exemplo, selecione **Principal**. Use **Limpar produtos** para começar do zero. Para obter um endereço independente, clique em **Novo catálogo**. O número sugerido vem da vitrine principal.
+3. Revise o nome e o WhatsApp brasileiro com DDD. Estes dados serão públicos. Em cada linha, escolha uma ilustração, informe nome, categoria, unidade de venda e preço em reais, por exemplo `8,50`. Use a cesta genérica se não houver uma figura adequada.
+4. Marque **Disponível** para aceitar pedidos ou desmarque para mostrar **Esgotado**. **Remover** exclui a linha do formulário. A publicação aceita de 1 a 40 produtos com preço positivo. Para substituir um produto por outro, remova a linha antiga e crie uma nova, preservando a identidade dos itens na cesta.
+5. Clique em **Publicar e gerar link**. Abra o catálogo em outro aparelho e confira subtotal, unidade e destinatário do WhatsApp. O link apenas prepara a mensagem. A pessoa ainda precisa enviá-la.
+6. Copie o endereço para a bio do Instagram. Baixe o QR em SVG, preserve a margem branca e faça uma prova de impressão no tamanho e no material do rótulo. Teste a leitura em mais de um celular antes de imprimir em quantidade.
+7. Para atualizar preços, selecione o mesmo catálogo e publique a edição. O endereço permanece. **Ver link e QR Code** recupera os dados de divulgação. Se duas pessoas editarem juntas e uma já tiver publicado, anote suas alterações, recarregue e confira a edição mais recente.
+
+A publicação é imediata. O formulário não salva rascunhos e o painel não oferece histórico nem exclusão de catálogos inteiros. Para suspender vendas, marque todos os itens como indisponíveis. O link continuará acessível. Se a rede cair durante a gravação, consulte a lista em outra aba antes de repetir a criação.
+
+## Replicar em uma instalação independente
+
+Requisitos de desenvolvimento testados com Node.js 24, npm e Git. O servidor usa Vinext e Cloudflare Workers com banco D1 e migrações Drizzle. O cliente público recebe HTML, CSS, JavaScript nativo e SVG, sem executar React.
+
+```sh
+git clone https://github.com/gsyssfdyst/vitrine-rural.git
+cd vitrine-rural/site
+npm run install:ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_happy_vapor.sql
+```
+
+Aplique a migração uma vez por banco vazio. Para desenvolver, crie `site/.dev.vars` com estas duas linhas. Os valores são de teste local. Não os use na implantação nem envie mensagens para o número de teste.
+
+```dotenv
+CHAVE_EQUIPE=teste-local
+WHATSAPP_PADRAO=5511999999999
+```
+
+```sh
+npm run dev -- --port 5218
+```
+
+Abra [a loja local](http://127.0.0.1:5218/) e [o painel local](http://127.0.0.1:5218/painel). Sem a chave configurada, o servidor nega gravações. O telefone deve conter 55, DDD e número. O padrão alimenta o exemplo inicial. Depois de salvar, a fonte do contato é o catálogo no banco.
+
+### Verificar antes de publicar
+
+Em outro terminal, dentro de `site/`, com o servidor local ativo, rode os comandos abaixo. O teste de integração cria um catálogo no banco de desenvolvimento.
+
+```sh
+node --test tests/dominio.test.js
+node tests/integracao.mjs
+npx --no-install tsc --noEmit
+npm run build
+```
+
+- Verifique busca por “cafe”, alteração de quantidades, remoção, restauração da cesta e bloqueio de esgotados.
+- Revise o texto de saída sem enviar o pedido. Teste o botão de cópia e feche a conversa para voltar à cesta.
+- No navegador, desative o cache e simule rede de 400 kbit/s com latência de 400 ms. Registre bytes por recurso e o primeiro conteúdo visível. Desative as imagens e confirme que os preços continuam legíveis.
+- Confira acesso negado sem chave e conflito de revisão. Verifique se o QR decodificado corresponde exatamente à URL HTTPS publicada.
+
+### Hospedar outra cópia
+
+1. Crie um projeto independente no Sites com base na pasta `site/`. Substitua o `project_id` em `.openai/hosting.json` pela identidade do **novo** projeto antes de sincronizar. Mantenha o vínculo D1 chamado `DB`. Não reutilize o banco, a chave ou o identificador da implantação original.
+2. Configure no ambiente do servidor uma `CHAVE_EQUIPE` aleatória e exclusiva, por exemplo gerada com `openssl rand -hex 24`, e o `WHATSAPP_PADRAO` autorizado. A chave protege todos os catálogos dessa instalação. Guarde-a em local restrito e troque-a no servidor, com nova implantação, se houver exposição ou saída de um integrante. Não cole a chave em URLs, commits ou capturas de tela.
+3. Compile o Worker e publique o projeto com os recursos de cliente e as migrações em `drizzle/`. O fluxo de publicação do Sites aplica a migração hospedada. Para mudanças futuras no modelo, edite `db/schema.ts` e execute `npm run db:generate`. Preserve as migrações já aplicadas.
+4. Libere a leitura pública da loja e confirme o acesso pelo celular sem sessão iniciada. Teste também o painel com a chave e sem ela. Publique os dados reais antes de distribuir o QR. Uma mudança de domínio ou criação de outro catálogo exige novo QR.
+
+A hospedagem precisa executar o Worker e fornecer o banco. GitHub Pages, sozinho, não executa as rotas de gestão. O Git guarda código, diagramas e estrutura do banco. Os dados cadastrados exigem cópia de segurança independente no serviço de hospedagem.
+
+## Onde alterar
+
+| Necessidade | Arquivo na pasta site |
+|---|---|
+| Modelo, validação, exemplo inicial e persistência | `lib/catalogo.ts`, `db/schema.ts` |
+| HTML e identidade visual | `lib/pagina.ts`, `public/estilo.css`, `public/arte/` |
+| Busca, quantidades, moeda e WhatsApp | `public/dominio.js`, `public/loja.js` |
+| Formulário e edição | `app/painel/route.ts`, `public/painel.js`, `public/painel.css` |
+| Acesso da equipe e gravação | `app/api/catalogos/route.ts` |
+| QR vetorial com margem de quatro módulos | `app/qr/[id]/route.ts` |
+
+As fontes dos diagramas estão em PlantUML. Para atualizar os SVG, na raiz do repositório execute `java -jar /caminho/plantuml.jar -charset UTF-8 -tsvg docs/*.puml`.
