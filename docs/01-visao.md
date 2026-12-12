@@ -14,7 +14,7 @@ Cada grupo de produtores divulga o mesmo endereço público em rótulos e na bio
 | UC2 · Consultar | Nome, unidade, preço e disponibilidade são legíveis mesmo sem imagens. Busca tolera acentos. |
 | UC3 · Montar | Somente itens disponíveis entram na cesta. Alterar ou remover atualiza a soma em centavos. |
 | UC4 · Revisar e pedir | O visitante confere linhas e subtotal antes de abrir a conversa. O envio é uma decisão separada no WhatsApp. |
-| UC5 · Publicar | A equipe usa a chave do painel para criar catálogos, publicar e obter um link e QR por catálogo. Edições conservam o endereço. A atualização de preço dispensa reimpressão. |
+| UC5 · Publicar | O administrador entra com login e senha para criar catálogos, publicar e obter um link e QR por catálogo. Edições conservam o endereço. A atualização de preço dispensa reimpressão. |
 
 ## Sequência do pedido
 
@@ -22,7 +22,7 @@ Cada grupo de produtores divulga o mesmo endereço público em rótulos e na bio
 
 [Editar em PlantUML](sequencia.puml)
 
-Em cada catálogo, um único grupo recebe a cesta inteira. Não há cadastro, pagamento, reserva, cálculo de frete ou baixa automática de estoque. O grupo confirma condições na conversa. Se a rede cair depois de abrir a página, o visitante ainda pode revisar e copiar o texto. A primeira abertura e a comunicação com o grupo precisam de conexão. A vitrine não comprova que a mensagem chegou.
+Em cada catálogo, um único grupo recebe a cesta inteira. Não há cadastro de clientes, pagamento, reserva, cálculo de frete ou baixa automática de estoque. O grupo confirma condições na conversa. Se a rede cair depois de abrir a página, o visitante ainda pode revisar e copiar o texto. A primeira abertura e a comunicação com o grupo precisam de conexão. A vitrine não comprova que a mensagem chegou.
 
 ## Validação com a comunidade
 
@@ -30,4 +30,4 @@ Em cada catálogo, um único grupo recebe a cesta inteira. Não há cadastro, pa
 - **Grupo produtor** revisa contato, unidades, disponibilidade e texto em um aparelho real antes de divulgar. O painel exige um número. Na vitrine de exemplo o resumo identifica a simulação.
 - **Equipe universitária** mede a carga em rede limitada, testa uma edição com produto esgotado e repete a publicação a partir de uma cópia limpa.
 
-**UC6 · Gerenciar catálogos.** O painel lista os catálogos da equipe, permite cadastrar, editar e retirar itens, associar um contato e gerar links e códigos QR. Somente a equipe autorizada altera os registros. Se outra pessoa publicou uma mudança antes, o painel deve avisar e evitar sobrescrita.
+**UC6 · Gerenciar catálogos.** O painel lista os catálogos da equipe, permite cadastrar, editar e retirar itens, associar um contato e gerar links e códigos QR. Uma única conta de administrador tem acesso a todos os catálogos. A sessão expira em até oito horas e pode ser encerrada antes com **Sair**. Se outra pessoa publicou uma mudança antes, o painel deve avisar e evitar sobrescrita.

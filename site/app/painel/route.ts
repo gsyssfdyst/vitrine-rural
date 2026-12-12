@@ -7,7 +7,11 @@ export function GET() {
  <header><div class="wrap barra">${logo}<a href="/">Ver vitrine</a></div></header>
  <main class="wrap painel"><section id="entrada"><div class="campo"><div class="selo">Vitrine Rural</div>
  <h1>Painel da equipe</h1><p>Publique produtos e gere o link e o QR Code de cada catálogo.</p></div>
- <form id="login" class="box"><label>Chave da equipe<input required type="password" name="chave" autocomplete="current-password" placeholder="Cole a chave de acesso"></label><button>Entrar no painel</button></form></section>
+ <form id="login" class="box" method="post" action="/api/sessao">
+ <label>Login<input required name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" placeholder="Digite seu login"></label>
+ <label for="senha">Senha</label><div class="senha"><input id="senha" required type="password" name="senha" autocomplete="current-password" maxlength="256" placeholder="Digite sua senha">
+ <button class="neutro" id="mostrar" type="button" aria-controls="senha">Mostrar</button></div>
+ <button type="submit">Entrar no painel</button></form></section>
  <section id="editor" hidden>
  <div class="linha topo"><h1>Painel da equipe</h1><button id="sair" class="neutro">Sair</button></div>
  <div class="linha trocar"><select aria-label="Selecionar catálogo" id="lista"></select><button class="secundario" id="novo">Novo catálogo</button></div>

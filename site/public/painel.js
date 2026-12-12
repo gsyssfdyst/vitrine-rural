@@ -1,28 +1,50 @@
 const $ = (s) => document.querySelector(s);
 const box = $("#produtos");
-let chave = "",
-  lista = [],
+let lista = [],
   atual,
   alterado = false;
 function erro(msg = "") {
   $("#erro").textContent = msg;
   $("#erro").hidden = !msg;
 }
-async function api(dados) {
-  const res = await fetch("/api/catalogos", {
-    method: dados ? "POST" : "GET",
-    headers: { "x-chave": chave, "Content-Type": "application/json" },
+const login = $("#login");
+const senha = $("#senha");
+const enviar = login.querySelector("[type=submit]");
+function mostrarSenha(ativo) {
+  senha.type = ativo ? "text" : "password";
+  $("#mostrar").textContent = ativo ? "Ocultar" : "Mostrar";
+}
+$("#mostrar").onclick = () => mostrarSenha(senha.type === "password");
+function pedirLogin() {
+  $("#entrada").hidden = false;
+  $("#editor").hidden = true;
+  login.reset();
+  mostrarSenha(false);
+}
+async function requisicao(url, method, dados) {
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dados),
+    cache: "no-store",
+    credentials: "same-origin",
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json)
-    throw Error(
+  if (!res.ok || !json) {
+    if (res.status === 401 && url === "/api/catalogos" && !$("#editor").hidden)
+      pedirLogin();
+    const problema = new Error(
       typeof json === "string"
         ? json
         : "Serviço indisponível. Tente novamente.",
     );
+    problema.status = res.status;
+    throw problema;
+  }
   return json;
 }
+const api = (dados) =>
+  requisicao("/api/catalogos", dados ? "POST" : "GET", dados);
 function criarLinha(p = {}) {
   if (box.children.length >= 40)
     return erro("O limite é de 40 produtos por catálogo.");
@@ -97,24 +119,55 @@ function mostrarLink(c) {
 function descartar() {
   return !alterado || confirm("Descartar alterações ainda não publicadas?");
 }
-$("#login").onsubmit = async (e) => {
+async function carregar() {
+  lista = await api();
+  $("#entrada").hidden = true;
+  $("#editor").hidden = false;
+  login.reset();
+  mostrarSenha(false);
+  if (!alterado) abrir(lista[0]);
+  else erro("Sessão renovada. Confira as alterações antes de publicar.");
+}
+login.onsubmit = async (e) => {
   e.preventDefault();
   erro();
-  chave = e.target.elements.chave.value.trim();
+  enviar.disabled = true;
   try {
-    lista = await api();
-    $("#entrada").hidden = true;
-    $("#editor").hidden = false;
-    e.target.reset();
-    abrir(lista[0]);
+    await requisicao("/api/sessao", "POST", {
+      login: login.elements.login.value.trim(),
+      senha: senha.value,
+    });
+    senha.value = "";
+    await carregar();
   } catch (err) {
+    senha.value = "";
+    mostrarSenha(false);
     erro(
       err instanceof TypeError
         ? "Confira a conexão e tente novamente."
         : err.message,
     );
+    senha.focus();
+  } finally {
+    enviar.disabled = false;
   }
 };
+// Revalida a sessão ao voltar pelo histórico, inclusive em páginas restauradas.
+async function restaurar() {
+  enviar.disabled = true;
+  try {
+    await carregar();
+  } catch (err) {
+    if (err.status !== 401)
+      erro("Não foi possível consultar o painel. Verifique a conexão.");
+  } finally {
+    enviar.disabled = false;
+  }
+}
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) restaurar();
+});
+restaurar();
 $("#edicao").oninput = () => {
   alterado = true;
   erro();
@@ -143,11 +196,17 @@ $("#novo").onclick = () => {
   });
   $("#nome").focus();
 };
-$("#sair").onclick = () => {
-  if (descartar()) {
-    chave = "";
+$("#sair").onclick = async () => {
+  if (!descartar()) return;
+  try {
+    await requisicao("/api/sessao", "DELETE");
     alterado = false;
+    pedirLogin();
     location.reload();
+  } catch {
+    erro(
+      "Não foi possível encerrar a sessão. Confira a conexão e tente sair novamente.",
+    );
   }
 };
 $("#adicionar").onclick = $("#mais").onclick = () => criarLinha();

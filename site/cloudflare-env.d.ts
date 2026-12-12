@@ -1,7 +1,8 @@
 declare namespace Cloudflare {
   interface Env {
     DB?: D1Database;
-    CHAVE_EQUIPE?: string;
+    ADMIN_LOGIN?: string;
+    ADMIN_HASH?: string;
     WHATSAPP_PADRAO?: string;
     BUCKET?: R2Bucket;
   }

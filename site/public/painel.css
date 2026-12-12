@@ -17,7 +17,23 @@
   margin: 30px auto;
   padding: 30px;
 }
-#login button {
+#login label + label {
+  margin-top: 16px;
+}
+.senha {
+  position: relative;
+}
+#senha {
+  padding-right: 95px;
+}
+#mostrar {
+  position: absolute;
+  right: 3px;
+  top: 6px;
+  min-height: 42px;
+  font-size: 0.88rem;
+}
+#login button[type="submit"] {
   width: 100%;
   margin-top: 20px;
 }
@@ -152,4 +168,6 @@ dialog p {
     font-size: 1.55rem;
   }
 }
-.topo h2{font-size:1.4rem}
+.topo h2 {
+  font-size: 1.4rem;
+}

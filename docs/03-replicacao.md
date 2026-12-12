@@ -2,7 +2,7 @@
 
 ## Operar com a equipe
 
-1. Abra o [painel](https://vitrine-rural.jvs-rocha.chatgpt.site/painel) e cole a chave fornecida pelo responsável. A chave não faz parte do link público. Use **Sair** ao terminar, especialmente em aparelhos compartilhados.
+1. Abra o [painel](https://vitrine-rural.jvs-rocha.chatgpt.site/painel) e informe o login e a senha do administrador. A sessão dura até oito horas. Use **Sair** ao terminar, especialmente em aparelhos compartilhados.
 2. Para substituir o exemplo, selecione **Principal**. Use **Limpar produtos** para começar do zero. Para obter um endereço independente, clique em **Novo catálogo**. O número sugerido vem da vitrine principal.
 3. Revise o nome e o WhatsApp brasileiro com DDD. Estes dados serão públicos. Em cada linha, escolha uma ilustração, informe nome, categoria, unidade de venda e preço em reais, por exemplo `8,50`. Use a cesta genérica se não houver uma figura adequada.
 4. Marque **Disponível** para aceitar pedidos ou desmarque para mostrar **Esgotado**. **Remover** exclui a linha do formulário. A publicação aceita de 1 a 40 produtos com preço positivo. Para substituir um produto por outro, remova a linha antiga e crie uma nova, preservando a identidade dos itens na cesta.
@@ -22,20 +22,22 @@ cd vitrine-rural/site
 npm run install:ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_happy_vapor.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_sessoes.sql
 ```
 
-Aplique a migração uma vez por banco vazio. Para desenvolver, crie `site/.dev.vars` com estas duas linhas. Os valores são de teste local. Não os use na implantação nem envie mensagens para o número de teste.
+Aplique cada migração uma única vez, na ordem indicada. Em um banco que já tem a tabela de catálogos criada pela migração `0000`, aplique apenas a `0001`.
 
-```dotenv
-CHAVE_EQUIPE=teste-local
-WHATSAPP_PADRAO=5511999999999
-```
+Para testar em uma cópia nova, crie o arquivo `.dev.vars` dentro de `site/`. Os comandos abaixo usam o login `teste` e a senha `teste-local`, exclusivos do ambiente local. Se o arquivo já existir, preserve as outras configurações e atualize as variáveis manualmente. Não envie mensagens para o número de teste.
 
 ```sh
+umask 077
+HASH=$(printf '%s' 'teste-local' | node scripts/gerar-hash.mjs)
+printf 'ADMIN_LOGIN=teste\nADMIN_HASH=%s\nWHATSAPP_PADRAO=5511999999999\n' "$HASH" > .dev.vars
+unset HASH
 npm run dev -- --port 5218
 ```
 
-Abra [a loja local](http://127.0.0.1:5218/) e [o painel local](http://127.0.0.1:5218/painel). Sem a chave configurada, o servidor nega gravações. O telefone deve conter 55, DDD e número. O padrão alimenta o exemplo inicial. Depois de salvar, a fonte do contato é o catálogo no banco.
+Abra [a loja local](http://127.0.0.1:5218/) e [o painel local](http://127.0.0.1:5218/painel). Entre com os dados de teste para editar a vitrine. O telefone deve conter 55, DDD e número. O padrão alimenta o exemplo inicial. Depois de salvar, a fonte do contato é o catálogo no banco.
 
 ### Verificar antes de publicar
 
@@ -51,14 +53,23 @@ npm run build
 - Verifique busca por “cafe”, alteração de quantidades, remoção, restauração da cesta e bloqueio de esgotados.
 - Revise o texto de saída sem enviar o pedido. Teste o botão de cópia e feche a conversa para voltar à cesta.
 - No navegador, desative o cache e simule rede de 400 kbit/s com latência de 400 ms. Registre bytes por recurso e o primeiro conteúdo visível. Desative as imagens e confirme que os preços continuam legíveis.
-- Confira acesso negado sem chave e conflito de revisão. Verifique se o QR decodificado corresponde exatamente à URL HTTPS publicada.
+- Confira se o painel rejeita uma senha incorreta. Entre com os dados de teste, verifique o tratamento de conflitos de edição e use **Sair**. Reabra o painel e confirme que ele exige novo login. Verifique se o QR decodificado corresponde exatamente à URL HTTPS publicada.
 
 ### Hospedar outra cópia
 
-1. Crie um projeto independente no Sites com base na pasta `site/`. Substitua o `project_id` em `.openai/hosting.json` pela identidade do **novo** projeto antes de sincronizar. Mantenha o vínculo D1 chamado `DB`. Não reutilize o banco, a chave ou o identificador da implantação original.
-2. Configure no ambiente do servidor uma `CHAVE_EQUIPE` aleatória e exclusiva, por exemplo gerada com `openssl rand -hex 24`, e o `WHATSAPP_PADRAO` autorizado. A chave protege todos os catálogos dessa instalação. Guarde-a em local restrito e troque-a no servidor, com nova implantação, se houver exposição ou saída de um integrante. Não cole a chave em URLs, commits ou capturas de tela.
+1. Crie um projeto independente no Sites com base na pasta `site/`. Substitua o `project_id` em `.openai/hosting.json` pela identidade do **novo** projeto antes de sincronizar. Mantenha o vínculo D1 chamado `DB`. Não reutilize o banco, as credenciais ou o identificador da implantação original.
+2. Defina um login e uma senha exclusiva para a conta de administrador. Em `site/`, forneça a senha pela entrada padrão de `node scripts/gerar-hash.mjs` conforme o exemplo abaixo. Configure o login em `ADMIN_LOGIN`, o resultado do gerador em `ADMIN_HASH` e o número autorizado em `WHATSAPP_PADRAO` no ambiente do servidor. Mantenha as credenciais e o hash fora do Git. Para trocar a senha, gere outro hash, atualize `ADMIN_HASH` e publique uma nova versão.
 3. Compile o Worker e publique o projeto com os recursos de cliente e as migrações em `drizzle/`. O fluxo de publicação do Sites aplica a migração hospedada. Para mudanças futuras no modelo, edite `db/schema.ts` e execute `npm run db:generate`. Preserve as migrações já aplicadas.
-4. Libere a leitura pública da loja e confirme o acesso pelo celular sem sessão iniciada. Teste também o painel com a chave e sem ela. Publique os dados reais antes de distribuir o QR. Uma mudança de domínio ou criação de outro catálogo exige novo QR.
+4. Libere a leitura pública da loja e confirme o acesso pelo celular sem sessão iniciada. Teste também a entrada e a saída do painel. Publique os dados reais antes de distribuir o QR. Uma mudança de domínio ou criação de outro catálogo exige novo QR.
+
+No Bash, o comando a seguir pede a senha sem mostrá-la na tela e envia o valor ao gerador. Copie a saída apenas para a configuração privada de `ADMIN_HASH`.
+
+```bash
+read -rs -p 'Senha do administrador: ' senha
+printf '\n'
+printf '%s' "$senha" | node scripts/gerar-hash.mjs
+unset senha
+```
 
 A hospedagem precisa executar o Worker e fornecer o banco. GitHub Pages, sozinho, não executa as rotas de gestão. O Git guarda código, diagramas e estrutura do banco. Os dados cadastrados exigem cópia de segurança independente no serviço de hospedagem.
 
@@ -70,7 +81,8 @@ A hospedagem precisa executar o Worker e fornecer o banco. GitHub Pages, sozinho
 | HTML e identidade visual | `lib/pagina.ts`, `public/estilo.css`, `public/arte/` |
 | Busca, quantidades, moeda e WhatsApp | `public/dominio.js`, `public/loja.js` |
 | Formulário e edição | `app/painel/route.ts`, `public/painel.js`, `public/painel.css` |
-| Acesso da equipe e gravação | `app/api/catalogos/route.ts` |
+| Autenticação e sessões | `app/api/sessao/route.ts`, `lib/sessao.ts`, `scripts/gerar-hash.mjs` |
+| Listagem e gravação de catálogos | `app/api/catalogos/route.ts` |
 | QR vetorial com margem de quatro módulos | `app/qr/[id]/route.ts` |
 
 As fontes dos diagramas estão em PlantUML. Para atualizar os SVG, na raiz do repositório execute `java -jar /caminho/plantuml.jar -charset UTF-8 -tsvg docs/*.puml`.

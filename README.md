@@ -16,9 +16,9 @@ Catálogo público para grupos de agricultura familiar. O visitante abre a vitri
 
 ## Para começar
 
-**Equipe de campo.** Acesse o painel com a chave privada. Edite a vitrine principal para conservar a URL impressa ou use **Novo catálogo** para um link independente. Revise o WhatsApp, substitua os itens fictícios e publique. O QR é gerado pelo servidor da própria vitrine e pode ser baixado em SVG.
+**Equipe de campo.** Acesse o painel com o login e a senha do administrador. A sessão dura até oito horas. Use **Sair** ao terminar. Edite a vitrine principal para conservar a URL impressa ou use **Novo catálogo** para um link independente. Revise o WhatsApp, substitua os itens fictícios e publique. O QR é gerado pelo servidor da própria vitrine e pode ser baixado em SVG.
 
-**Equipe de desenvolvimento.** Siga o [guia de instalação e testes](docs/03-replicacao.md). O servidor renderiza os preços em HTML. A busca e a cesta usam JavaScript nativo. Os dados ficam em D1. A chave da equipe é configurada no ambiente e não deve entrar no Git.
+**Equipe de desenvolvimento.** Siga o [guia de instalação e testes](docs/03-replicacao.md). O servidor renderiza os preços em HTML. A busca e a cesta usam JavaScript nativo. Os dados ficam em D1. Configure o login e o hash da senha no ambiente do servidor. Mantenha as credenciais fora do Git.
 
 **Limites.** A primeira abertura exige internet. Com a página já carregada, a pessoa pode ajustar a cesta e copiar o resumo sem consultar o servidor. A disponibilidade é informada manualmente. O envio, a confirmação de estoque, o frete e o pagamento ficam a cargo das pessoas na conversa. O sistema não registra vendas.
 

@@ -1,16 +1,12 @@
-import { env } from "cloudflare:workers";
+import { autenticado, mesmaOrigem, resposta } from "@/lib/sessao";
 import { listar, modelo, salvar } from "@/lib/catalogo";
 
 export const dynamic = "force-dynamic";
-const resposta = (valor: unknown, status = 200) =>
-  Response.json(valor, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
 
 async function atender(req: Request) {
-  if (!env.CHAVE_EQUIPE || req.headers.get("x-chave") !== env.CHAVE_EQUIPE)
-    return resposta("Chave de acesso inválida.", 401);
+  if (!(await autenticado(req)))
+    return resposta("Entre no painel para continuar.", 401);
+  if (!mesmaOrigem(req)) return resposta("Solicitação inválida.", 403);
   if (req.method === "GET") return resposta(await listar());
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return resposta("Use JSON.", 415);
