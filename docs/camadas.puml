@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam componentBackgroundColor #EFF7E9
+skinparam componentBorderColor #23543C
+package "Publicação" {
+ [Catálogo JSON] as Dados
+ [Gerador estático] as Build
+ [Hospedagem HTTPS] as Host
+ Dados --> Build
+ Build --> Host
+}
+package "Celular" {
+ [Apresentação HTML e CSS] as Tela
+ [Controlador de eventos] as App
+ [Domínio da cesta e busca] as Dom
+ [Adaptadores do navegador] as IO
+ Tela --> App
+ App --> Dom
+ App --> IO
+}
+Host --> Tela : arquivos
+IO --> [WhatsApp] : link
+IO --> [Armazenamento local]
+@enduml

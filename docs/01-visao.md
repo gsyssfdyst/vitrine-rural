@@ -1,0 +1,33 @@
+# 1 · Visão geral em UML
+
+Cada grupo de produtores divulga o mesmo endereço público em rótulos e na bio do Instagram. Uma pessoa abre o catálogo no celular, compara unidades, monta uma cesta e solicita a confirmação pelo WhatsApp. A equipe universitária entrega o modelo e ensina o grupo a atualizá-lo.
+
+## Casos de uso
+
+![Atores e limites da vitrine](casos.svg)
+
+[Editar em PlantUML](casos.puml)
+
+| Caso | Resultado observável |
+|---|---|
+| UC1 · Acessar | QR e bio chegam à mesma vitrine, sem cadastro. |
+| UC2 · Consultar | Nome, unidade, preço e disponibilidade são legíveis mesmo sem imagens. Busca tolera acentos. |
+| UC3 · Montar | Somente itens disponíveis entram na cesta. Alterar ou remover atualiza a soma em centavos. |
+| UC4 · Revisar e pedir | O visitante confere linhas e subtotal antes de abrir a conversa. O envio é uma decisão separada no WhatsApp. |
+| UC5 · Publicar | A equipe usa a chave do painel para criar catálogos, publicar e obter um link e QR por catálogo. Edições conservam o endereço. A atualização de preço dispensa reimpressão. |
+
+## Sequência do pedido
+
+![Fluxo de consulta e pedido com alternativas](sequencia.svg)
+
+[Editar em PlantUML](sequencia.puml)
+
+Em cada catálogo, um único grupo recebe a cesta inteira. Não há cadastro, pagamento, reserva, cálculo de frete ou baixa automática de estoque. O grupo confirma condições na conversa. Se a rede cair depois de abrir a página, o visitante ainda pode revisar e copiar o texto. A primeira abertura e a comunicação com o grupo precisam de conexão. A vitrine não comprova que a mensagem chegou.
+
+## Validação com a comunidade
+
+- **Visitante** lê o QR em um rótulo de teste, encontra um produto, escolhe duas unidades e retira uma. Compara o preço do cartão com o resumo.
+- **Grupo produtor** revisa contato, unidades, disponibilidade e texto em um aparelho real antes de divulgar. O painel exige um número. Na vitrine de exemplo o resumo identifica a simulação.
+- **Equipe universitária** mede a carga em rede limitada, testa uma edição com produto esgotado e repete a publicação a partir de uma cópia limpa.
+
+**UC6 · Gerenciar catálogos.** O painel lista os catálogos da equipe, permite cadastrar, editar e retirar itens, associar um contato e gerar links e códigos QR. Somente a equipe autorizada altera os registros. Se outra pessoa publicou uma mudança antes, o painel deve avisar e evitar sobrescrita.

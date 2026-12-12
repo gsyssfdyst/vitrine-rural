@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam usecaseBackgroundColor #EFF7E9
+skinparam usecaseBorderColor #23543C
+actor Visitante as V
+actor "Equipe do projeto" as E
+rectangle "Vitrine rural" {
+  usecase "UC1  Acessar por QR ou bio" as U1
+  usecase "UC2  Consultar produtos" as U2
+  usecase "UC3  Montar cesta" as U3
+  usecase "UC4  Revisar e pedir" as U4
+  usecase "UC5  Publicar edição" as U5
+  usecase "UC6  Gerenciar catálogos e QR" as U6
+}
+actor "WhatsApp" as W <<externo>>
+V -- U1
+V -- U2
+V -- U3
+V -- U4
+E -- U5
+E -- U6
+U4 -- W
+@enduml

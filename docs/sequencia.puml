@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequenceParticipantBackgroundColor #EFF7E9
+hide footbox
+actor Visitante as V
+participant "Vitrine no celular" as C
+participant "Hospedagem" as H
+participant WhatsApp as W
+actor "Grupo produtor" as G
+V -> C: Abrir endereço do QR ou da bio
+C -> H: Solicitar catálogo
+H --> C: Página com preços e unidades
+C --> V: Exibir catálogo
+V -> C: Escolher itens e revisar
+C -> C: Calcular subtotal
+alt Cesta vazia
+ C --> V: Convidar a escolher itens
+else Falha de conexão
+ C --> V: Oferecer cópia do resumo
+else Pedido com contato configurado
+ V -> C: Pedir pelo WhatsApp
+ C -> W: Abrir conversa com texto (exemplo sinalizado)
+ opt Visitante decide enviar
+  V -> W: Enviar
+  W -> G: Entregar quando possível
+  G --> V: Combinar disponibilidade e entrega na conversa
+ end
+end
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam classBackgroundColor #EFF7E9
+skinparam classBorderColor #23543C
+class Catalogo {
+  nome : Texto
+  whatsapp : Texto [0..1]
+}
+class Produto {
+  id : Texto
+  nome : Texto
+  categoria : Texto
+  unidade : Texto
+  centavos : Inteiro
+  disponivel : Booleano
+  imagem : Texto
+}
+class Cesta {
+  subtotal() : Inteiro
+  mensagem() : Texto
+}
+class Linha {
+  quantidade : Inteiro
+  total() : Inteiro
+}
+Catalogo "1" *-- "1..*" Produto
+Cesta "1" *-- "0..*" Linha
+Linha "0..*" --> "1" Produto
+@enduml
