@@ -5,11 +5,13 @@ skinparam defaultFontName SansSerif
 skinparam componentBackgroundColor #EFF7E9
 skinparam componentBorderColor #23543C
 package "Publicação" {
- [Catálogo JSON] as Dados
- [Gerador estático] as Build
- [Hospedagem HTTPS] as Host
+ [Painel e QR] as Dados
+ [API protegida] as Build
+ [Renderização HTML] as Host
+ database "Catálogos D1" as DB
  Dados --> Build
- Build --> Host
+ Build --> DB : gravação
+ Host --> DB : leitura
 }
 package "Celular" {
  [Apresentação HTML e CSS] as Tela

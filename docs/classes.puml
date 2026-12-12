@@ -5,8 +5,10 @@ skinparam defaultFontName SansSerif
 skinparam classBackgroundColor #EFF7E9
 skinparam classBorderColor #23543C
 class Catalogo {
+  id : Texto
+  revisao : Inteiro
   nome : Texto
-  whatsapp : Texto [0..1]
+  whatsapp : Texto
 }
 class Produto {
   id : Texto
